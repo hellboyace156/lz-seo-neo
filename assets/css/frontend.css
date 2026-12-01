@@ -1,0 +1,8 @@
+.ars-breadcrumbs ol{list-style:none;margin:0 0 1em;padding:0;display:flex;flex-wrap:wrap;gap:.35em;font-size:.9em}
+.ars-breadcrumbs li{display:inline-flex;align-items:center;gap:.35em}
+.ars-breadcrumbs a{text-decoration:none}
+.ars-breadcrumbs .ars-bc-sep{opacity:.6}
+.ars-faq{margin:1.5em 0}
+.ars-faq-item{border-bottom:1px solid rgba(0,0,0,.12);padding:.75em 0}
+.ars-faq-item summary{cursor:pointer;font-weight:600}
+.ars-faq-answer{margin-top:.5em}

@@ -1,0 +1,19 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "ars/faq",
+	"title": "FAQ (Lz SEO Neo)",
+	"category": "widgets",
+	"icon": "editor-help",
+	"description": "Visible question and answer list. FAQPage schema is added only for content that is shown on the page.",
+	"attributes": {
+		"items": {
+			"type": "array",
+			"default": []
+		}
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "ars-blocks"
+}

@@ -1,0 +1,13 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "ars/breadcrumbs",
+	"title": "Breadcrumbs (Lz SEO Neo)",
+	"category": "widgets",
+	"icon": "arrow-right-alt2",
+	"description": "Shows the breadcrumb trail for the current page.",
+	"supports": {
+		"html": false
+	},
+	"editorScript": "ars-blocks"
+}
