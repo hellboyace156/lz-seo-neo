@@ -11,7 +11,7 @@
 	var $scores, $results, $status, $links;
 
 	function builderContent( html ) {
-		return /\[(et_pb_|vc_|fusion_|elementor|fl_builder)/i.test( html || '' );
+		return /\[(et_pb_|vc_|fusion_|elementor|fl_builder|section|row|col|ux_|avada|bricks)[\s\]_]/i.test( html || '' );
 	}
 
 	function getEditorState() {
@@ -136,7 +136,12 @@
 		} ).done( function ( res ) {
 			renderScores( res.scores );
 			renderResults( res.results );
-			$status.text( '' );
+			var notes = {
+				live: 'Source: rendered page (page builder / theme output). Save the page to refresh after builder changes.',
+				fallback: 'Source: saved content with shortcodes stripped (the rendered page could not be read).',
+				content: 'Source: editor content'
+			};
+			$status.text( notes[ res.render_mode ] || '' );
 			if ( res.desc && ! $( '#ars-desc' ).val() ) {
 				$( '#ars-desc' ).attr( 'placeholder', res.desc );
 			}

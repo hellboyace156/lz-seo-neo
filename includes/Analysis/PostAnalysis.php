@@ -102,6 +102,7 @@ class PostAnalysis {
 
 		$in = array(
 			'html'              => $render['html'],
+			'h1_from_theme'     => 'live' !== $render['mode'],
 			'host'              => (string) wp_parse_url( home_url(), PHP_URL_HOST ),
 			'title'             => isset( $overrides['title'] ) ? (string) $overrides['title'] : get_the_title( $post ),
 			'seo_title'         => $seo_title,

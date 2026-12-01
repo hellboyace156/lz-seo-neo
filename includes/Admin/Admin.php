@@ -27,7 +27,7 @@ class Admin {
 	}
 
 	public static function menu() {
-		$icon = 'dashicons-chart-area';
+		$icon = 'data:image/svg+xml;base64,' . base64_encode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill="#a7aaad" d="M10 1c2.6 1.8 4 4.6 4 7.6 0 1.2-.2 2.3-.6 3.4H6.6C6.2 10.900 6 9.800 6 8.600 6 5.600 7.400 2.800 10 1zm0 4.200a1.600 1.600 0 100 3.200 1.600 1.600 0 000-3.200zM5.400 11.800l-2 3.200 2.600-.4zM14.600 11.800l2 3.200-2.600-.4zM8.200 14.300h3.600L10 19z"/></svg>' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- static inline menu icon.
 		add_menu_page( __( 'Lz SEO Neo', 'lz-seo-neo' ), __( 'Lz SEO Neo', 'lz-seo-neo' ), self::CAP, 'ars-settings', array( SettingsPage::class, 'render' ), $icon, 80 );
 		add_submenu_page( 'ars-settings', __( 'Settings', 'lz-seo-neo' ), __( 'Settings', 'lz-seo-neo' ), self::CAP, 'ars-settings', array( SettingsPage::class, 'render' ) );
 		add_submenu_page( 'ars-settings', __( 'Site audit', 'lz-seo-neo' ), __( 'Site audit', 'lz-seo-neo' ), 'edit_others_posts', 'ars-audit', array( AuditPage::class, 'render' ) );

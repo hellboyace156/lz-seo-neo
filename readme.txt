@@ -4,7 +4,7 @@ Tags: seo, aeo, schema, llms.txt, local business
 Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,10 @@ No. It is an experimental community proposal. The plugin generates it and logs w
 Settings, per-post SEO fields, redirects, an aggregated 404 log and aggregated AI bot visit counts. No IP addresses or full user agents. Data can be removed on uninstall (Advanced settings).
 
 == Changelog ==
+
+= 1.1.1 =
+* Better analysis for Divi, UX Builder, other page builders and custom themes: drafts are now rendered through a signed loopback, ARIA headings and text in plain divs are read, the theme-printed title counts as H1, and site header/footer chrome is stripped.
+* New rocket menu icon.
 
 = 1.1.0 =
 * Renamed to Lz SEO Neo.

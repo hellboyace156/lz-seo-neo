@@ -26,8 +26,8 @@ class RenderService {
 		$raw  = null === $content ? (string) $post->post_content : (string) $content;
 
 		$use_live = false;
-		if ( null === $content && 'publish' === $post->post_status && 'content' !== $mode ) {
-			$use_live = 'live' === $mode || self::has_builder_markup( $raw );
+		if ( null === $content && 'content' !== $mode && ! in_array( $post->post_status, array( 'trash', 'auto-draft', 'inherit' ), true ) ) {
+			$use_live = 'live' === $mode || self::needs_live( $post, $raw );
 		}
 		if ( $use_live ) {
 			$live = self::loopback( $post );
@@ -41,6 +41,23 @@ class RenderService {
 			return array( 'html' => $html, 'mode' => 'fallback' );
 		}
 		return array( 'html' => $html, 'mode' => 'content' );
+	}
+
+	/**
+	 * Builder or custom-theme page: the real content only exists in the rendered page.
+	 */
+	public static function needs_live( $post, $raw ) {
+		if ( self::has_builder_markup( $raw ) ) {
+			return true;
+		}
+		foreach ( array( '_et_pb_use_builder' => 'on', '_elementor_edit_mode' => 'builder', '_fl_builder_enabled' => '1', '_fusion' => '', '_bricks_page_content_2' => '', '_wpb_vc_js_status' => 'true' ) as $key => $val ) {
+			$v = get_post_meta( $post->ID, $key, true );
+			if ( '' !== $v && ( '' === $val || (string) $v === $val ) ) {
+				return true;
+			}
+		}
+		// Little or no text in post_content: content likely lives in custom fields or theme templates.
+		return str_word_count( wp_strip_all_tags( strip_shortcodes( $raw ) ) ) < 40 && '' !== trim( $raw ) || '' === trim( $raw );
 	}
 
 	public static function has_builder_markup( $raw ) {
@@ -75,16 +92,16 @@ class RenderService {
 	 * Fetch the rendered page and return the main content region (<main>, <article>, #main-content, or <body>).
 	 */
 	public static function loopback( $post ) {
-		$url = get_permalink( $post );
+		$url = 'publish' === $post->post_status ? get_permalink( $post ) : add_query_arg( 'p', $post->ID, home_url( '/' ) );
 		if ( ! $url ) {
 			return '';
 		}
 		$res = wp_remote_get(
-			add_query_arg( 'ars_render', '1', $url ),
+			add_query_arg( array( 'ars_render' => RenderToken::for_post( $post->ID ), 'ars_pid' => $post->ID ), $url ),
 			array(
 				'timeout'     => 8,
 				'redirection' => 2,
-				'user-agent'  => 'AnswerReadySEO/' . ARS_VERSION . '; ' . home_url( '/' ),
+				'user-agent'  => 'LzSEONeo/' . ARS_VERSION . '; ' . home_url( '/' ),
 				'sslverify'   => apply_filters( 'https_local_ssl_verify', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core filter.
 			)
 		);
@@ -124,7 +141,11 @@ class RenderService {
 			if ( $nodes && $nodes->length ) {
 				$node = $nodes->item( 0 );
 				// Drop header/footer/nav/aside inside the region.
-				foreach ( $xp->query( './/header[not(ancestor::article)]|.//footer|.//nav|.//aside|.//*[@role="navigation"]|.//*[@role="banner"]|.//*[@role="contentinfo"]', $node ) as $junk ) {
+				$chrome = './/footer|.//nav|.//aside|.//*[@role="navigation"]|.//*[@role="contentinfo"]|.//*[@role="complementary"]|.//header[not(ancestor::article) and not(.//h1) and not(.//h2)]|.//*[@role="banner"][not(.//h1) and not(.//h2)]';
+				if ( '//body' === $q ) {
+					$chrome .= '|.//*[@id="header" or @id="masthead" or @id="footer" or @id="colophon" or @id="sidebar" or @id="wpadminbar" or @id="top-header" or @id="main-header" or @id="main-footer" or @id="et-top-navigation"]|.//*[contains(concat(" ",normalize-space(@class)," ")," site-header ") or contains(concat(" ",normalize-space(@class)," ")," site-footer ") or contains(concat(" ",normalize-space(@class)," ")," header-wrapper ") or contains(concat(" ",normalize-space(@class)," ")," footer-wrapper ") or contains(concat(" ",normalize-space(@class)," ")," widget-area ") or contains(concat(" ",normalize-space(@class)," ")," cookie-notice ")]';
+				}
+				foreach ( $xp->query( $chrome, $node ) as $junk ) {
 					if ( $junk->parentNode ) {
 						$junk->parentNode->removeChild( $junk );
 					}

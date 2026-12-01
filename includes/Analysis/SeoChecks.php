@@ -221,7 +221,10 @@ class SeoChecks {
 			}
 		}
 
-		// H1.
+		// H1. Outside live mode the theme template (not the content) prints the post title as H1.
+		if ( 0 === $doc->h1_count && ! empty( $in['h1_from_theme'] ) && '' !== trim( (string) $in['title'] ) ) {
+			$doc->h1_count = 1;
+		}
 		$r[] = new CheckResult( 'seo.h1', 'seo', 1 === $doc->h1_count ? 'good' : ( 0 === $doc->h1_count ? 'ok' : 'ok' ), 1, 'B', __( 'Main heading (H1)', 'lz-seo-neo' ), 1 === $doc->h1_count ? __( 'The page has a single H1.', 'lz-seo-neo' ) : ( 0 === $doc->h1_count ? __( 'No H1 found in the main content (your theme may print it outside the content).', 'lz-seo-neo' ) : __( 'Multiple H1 headings found. Google accepts this, but one clear H1 is simpler.', 'lz-seo-neo' ) ) );
 
 		// Social image.

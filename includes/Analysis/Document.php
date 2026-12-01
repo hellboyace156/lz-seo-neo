@@ -49,7 +49,7 @@ class Document {
 			}
 		}
 
-		$doc->h1_count = $xp->query( '//h1' )->length;
+		$doc->h1_count = $xp->query( '//h1|//*[@role="heading"][@aria-level="1"]' )->length;
 		$doc->lists    = $xp->query( '//ul|//ol' )->length;
 		$doc->tables   = $xp->query( '//table' )->length;
 		$doc->has_faq  = $xp->query( '//details|//*[contains(@class,"ars-faq")]|//*[contains(@class,"et_pb_toggle")]|//*[contains(@class,"et_pb_accordion")]|//*[contains(@class,"wp-block-yoast-faq-block")]|//*[contains(@class,"schema-faq")]' )->length > 0;
@@ -85,8 +85,8 @@ class Document {
 			);
 		}
 
-		$not = 'ancestor::p or ancestor::li or ancestor::h1 or ancestor::h2 or ancestor::h3 or ancestor::h4 or ancestor::h5 or ancestor::h6 or ancestor::table or ancestor::blockquote or ancestor::a or ancestor::button or ancestor::label or ancestor::option or ancestor::select or ancestor::figcaption';
-		$nodes = $xp->query( '//h1|//h2|//h3|//h4|//h5|//h6|//p|//li|//table|//blockquote|//text()[normalize-space() and not(' . $not . ')]' );
+		$not = 'ancestor::*[@role="heading"] or ancestor::p or ancestor::li or ancestor::h1 or ancestor::h2 or ancestor::h3 or ancestor::h4 or ancestor::h5 or ancestor::h6 or ancestor::table or ancestor::blockquote or ancestor::a or ancestor::button or ancestor::label or ancestor::option or ancestor::select or ancestor::figcaption';
+		$nodes = $xp->query( '//h1|//h2|//h3|//h4|//h5|//h6|//*[@role="heading"]|//p|//li|//table|//blockquote|//text()[normalize-space() and not(' . $not . ')]' );
 
 		$buffer = '';
 		$root   = null;
@@ -127,9 +127,15 @@ class Document {
 			if ( '' === $text ) {
 				continue;
 			}
+			$lvl = 0;
 			if ( preg_match( '/^h([1-6])$/', $name, $m ) ) {
-				$doc->blocks[]   = array( 'type' => 'h', 'text' => $text, 'level' => (int) $m[1] );
-				$doc->headings[] = array( 'level' => (int) $m[1], 'text' => $text, 'index' => count( $doc->blocks ) - 1 );
+				$lvl = (int) $m[1];
+			} elseif ( 'heading' === $node->getAttribute( 'role' ) ) {
+				$lvl = max( 1, min( 6, (int) $node->getAttribute( 'aria-level' ) ?: 2 ) );
+			}
+			if ( $lvl ) {
+				$doc->blocks[]   = array( 'type' => 'h', 'text' => $text, 'level' => $lvl );
+				$doc->headings[] = array( 'level' => $lvl, 'text' => $text, 'index' => count( $doc->blocks ) - 1 );
 			} elseif ( 'li' === $name ) {
 				$doc->blocks[] = array( 'type' => 'li', 'text' => $text, 'level' => 0 );
 			} elseif ( 'table' === $name ) {

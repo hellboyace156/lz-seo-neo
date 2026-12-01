@@ -46,6 +46,7 @@ class Plugin {
 		Frontend\Faq::init();
 		Integrations\WooCommerce::init();
 		Integrations\Themes::init();
+		Core\RenderToken::init();
 		Integrations\Divi::init();
 		Integrations\IndexNow::init();
 		Rest\RestController::init();
